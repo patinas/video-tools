@@ -1,4 +1,4 @@
-/// Launch Title. Kinetic type: the overline lands, the word rises, the rule draws, the line settles on the beat.
+/// Launch Title. Kinetic type: the overline slides, the word arrives, the rule draws to the beat, the line flashes on the land.
 namespace bloodshot.launch_title
 
 priv const INK: ui.Color = ui.Color.srgb(16u8, 18u8, 21u8, 1.0)
@@ -36,45 +36,37 @@ impl bloodshot.Painter for Title {
         let rule_y = title_top + title_size * 1.02
         let rule_full = w - 2.0 * m
         let rule_h: f32 = if w * 0.004 > 2.0 { w * 0.004 } else { 2.0 }
-        let sub_y = rule_y + w * 0.050
+        let sub_y = rule_y + w * 0.075
 
         let over_u = out_cubic(bloodshot.ramp(t, g.beat_ns(1), bloodshot.ms(420)))
-        let over_on = bloodshot.ramp(t, g.beat_ns(1), bloodshot.ms(300))
         let over_dx = (1.0 - over_u) * -w * 0.02
-        let over_ink = bloodshot.mix_color(INK, WARM, over_on)
 
         let title_u = out_cubic(bloodshot.ramp(t, g.beat_ns(2), bloodshot.ms(560)))
-        let title_on = bloodshot.ramp(t, g.beat_ns(2), bloodshot.ms(320))
-        let title_dy = (1.0 - title_u) * title_size * 0.35
-        let title_ink = bloodshot.mix_color(INK, PAPER, title_on)
+        let title_dx = (1.0 - title_u) * -title_size * 0.14
 
-        let rule_u = out_cubic(bloodshot.ramp(t, g.beat_ns(4), bloodshot.ms(620)))
-        let rule_w = rule_full * rule_u
+        let rule_w = rule_full * bloodshot.ramp(t, g.beat_ns(0), g.beat_ns(4))
+        let rule_draw_w = rule_h + rule_w
         let tint = bloodshot.flash(t, g.beat_ns(6), bloodshot.ms(520))
         let rule_ink = bloodshot.mix_color(WARM, PAPER, tint)
 
         let sub_u = out_cubic(bloodshot.ramp(t, g.beat_ns(5), bloodshot.ms(500)))
-        let sub_on = bloodshot.ramp(t, g.beat_ns(5), bloodshot.ms(360))
-        let sub_dy = (1.0 - sub_u) * sub_size * 0.6
-        let sub_ink = bloodshot.mix_color(INK, PAPER, sub_on)
+        let sub_dy = (1.0 - sub_u) * sub_size * 0.35
 
         let root_st = v.style(ui.Style { bg: .Some(INK) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
 
-            if rule_w > 0.5 {
-                let rule_rect = ui.Rect.new(m, rule_y, rule_w, rule_h)
-                let _ = bloodshot.draw_panel_spec(mut v, "rule", rule_rect, bloodshot.PanelSpec { radius: rule_h * 0.5, fill: rule_ink })
-                disc(mut v, "dot", m + rule_w, rule_y + rule_h * 0.5, rule_h * 1.6, rule_ink)
-            }
+            let rule_rect = ui.Rect.new(m, rule_y, rule_draw_w, rule_h)
+            let _ = bloodshot.draw_panel_spec(mut v, "rule", rule_rect, bloodshot.PanelSpec { radius: rule_h * 0.5, fill: rule_ink })
+            disc(mut v, "dot", m + rule_draw_w, rule_y + rule_h * 0.5, rule_h * 1.6, rule_ink)
 
-            let over_spec = bloodshot.TextSpec { x: m + over_dx, y: over_y, size_pt: over_size, face: ui.FACE_MEDIUM, ink: over_ink }
+            let over_spec = bloodshot.TextSpec { x: m + over_dx, y: over_y, size_pt: over_size, face: ui.FACE_MEDIUM, ink: WARM }
             bloodshot.draw_text_spec(mut v, mut stage, "overline", "BLOODSHOT", over_spec)
 
-            let title_spec = bloodshot.TextSpec { x: m, y: title_top + title_dy, size_pt: title_size, face: ui.FACE_SEMIBOLD, ink: title_ink }
+            let title_spec = bloodshot.TextSpec { x: m + title_dx, y: title_top, size_pt: title_size, face: ui.FACE_SEMIBOLD, ink: PAPER }
             bloodshot.draw_text_spec(mut v, mut stage, "title", "LAUNCH", title_spec)
 
-            let sub_spec = bloodshot.TextSpec { x: m, y: sub_y + sub_dy, size_pt: sub_size, face: ui.FACE_REGULAR, ink: sub_ink }
+            let sub_spec = bloodshot.TextSpec { x: m, y: sub_y + sub_dy, size_pt: sub_size, face: ui.FACE_REGULAR, ink: PAPER }
             bloodshot.draw_text_spec(mut v, mut stage, "subtitle", "A film written in code", sub_spec)
         }
     }
