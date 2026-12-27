@@ -19,6 +19,10 @@ on:
         description: "Optional encode preset (master, print, social-x, draft, ...)"
         required: false
         default: ""
+      size:
+        description: "Optional output size WxH (e.g. 1080x1920 for vertical; empty = the film's default 1920x1080)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -116,6 +120,7 @@ jobs:
           FROM_FRAME: ${{ inputs.from_frame }}
           TO_FRAME: ${{ inputs.to_frame }}
           PRESET: ${{ inputs.preset }}
+          SIZE: ${{ inputs.size }}
         run: |
           set -euo pipefail
           cd bloodshot
@@ -125,6 +130,7 @@ jobs:
           if [ -n "$FROM_FRAME" ]; then args+=(--from "$FROM_FRAME"); fi
           if [ -n "$TO_FRAME" ]; then args+=(--to "$TO_FRAME"); fi
           if [ -n "$PRESET" ]; then args+=(--preset "$PRESET"); fi
+          if [ -n "$SIZE" ]; then args+=(--size "$SIZE"); fi
           ./scripts/bloodshot "${args[@]}"
           ls -la "$RUNNER_TEMP/out"
 
@@ -151,10 +157,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FILM: ${{ inputs.film }}
+          SIZE: ${{ inputs.size }}
         run: |
           set -euo pipefail
           tag="render-${GITHUB_RUN_ID}"
+          size_note="${SIZE:-default 1920x1080}"
           gh release create "$tag" "$RUNNER_TEMP/out/$FILM.mp4" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Bloodshot render: $FILM ($tag)" \
-            --notes "Bloodshot v0.1.1 film '$FILM' rendered in GitHub Actions on ubuntu-24.04 with software Vulkan (lavapipe). Deterministic render: the same film and frame range always produce the same pixels."
+            --notes "Bloodshot v0.1.1 film '$FILM' ($size_note) rendered in GitHub Actions on ubuntu-24.04 with software Vulkan (lavapipe). Deterministic render: the same film and frame range always produce the same pixels."
