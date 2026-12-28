@@ -6,7 +6,8 @@ lines = json.load(open('tts/lines.json'))
 os.makedirs('out', exist_ok=True)
 
 async def one(i, l, fn):
-    comm = edge_tts.Communicate(l['text'], l.get('voice', 'en-GB-RyanNeural'), rate='-3%')
+    # edge-tts defaults to SentenceBoundary; word timings need WordBoundary explicitly
+    comm = edge_tts.Communicate(l['text'], l.get('voice', 'en-GB-RyanNeural'), rate='-3%', boundary='WordBoundary')
     words = []
     with open(fn, 'wb') as f:
         async for chunk in comm.stream():
@@ -27,6 +28,7 @@ async def main():
                 if os.path.exists(fn) and os.path.getsize(fn) > 2000 and words:
                     ok = True
                     break
+                print('empty', i, os.path.getsize(fn) if os.path.exists(fn) else None, len(words), flush=True)
             except Exception as e:
                 print('retry', i, repr(e), flush=True)
             await asyncio.sleep(3)
