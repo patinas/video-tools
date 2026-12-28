@@ -1,0 +1,25 @@
+name: tts-render
+
+on:
+  push:
+    branches: ['tts/**']
+    paths: ['tts/lines.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install edge-tts mutagen
+      - run: python tts/make_audio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-audio
+          path: out/
