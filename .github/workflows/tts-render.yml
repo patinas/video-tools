@@ -3,7 +3,7 @@ name: tts-render
 on:
   push:
     branches: ['tts/**']
-    paths: ['tts/lines.json']
+    paths: ['tts/**']
   workflow_dispatch:
 
 permissions:
